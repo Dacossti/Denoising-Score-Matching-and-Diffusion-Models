@@ -1,16 +1,19 @@
 <p align="center">
-  <img src="poster/source/logos/mva.png" height="70">
-  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="poster/source/logos/ens.png" height="70">
+  <img src="poster/source/logos/mva.png" alt="MVA" height="70">
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="poster/source/logos/ens.png" alt="ENS Paris-Saclay" height="70">
 </p>
 
-# Denoising Score Matching and Diffusion Models
+<h1 align="center">Denoising Score Matching and Diffusion Models</h1>
 
-**What is learned from finite data, and where it fails**
+<p align="center"><b>What is learned from finite data, and where it fails?</b></p>
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
-![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch">
+  <img src="https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white" alt="NumPy">
+  <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white" alt="scikit-learn">
+</p>
 
 Course project for *Introduction to Probabilistic Graphical Models and Deep Generative Models*, Master MVA, ENS Paris-Saclay, 2026.
 
