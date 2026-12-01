@@ -1,71 +1,65 @@
+# Denoising Score Matching and Diffusion Models
+
+**What is learned from finite data, and where it fails**
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
+![MVA](https://img.shields.io/badge/MVA-ENS%20Paris--Saclay-0D3570?style=flat-square)
+
+Course project for *Introduction to Probabilistic Graphical Models and Deep Generative Models*, Master MVA, ENS Paris-Saclay, 2026.
+
+**Stave Icnel Dany Osias · Yaroslav Kudrevych · Ayoub Elmoussaoui**
+
 <p align="center">
-  <img src="assets/mva.jpg" alt="Université Paris-Saclay" height="70">
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="assets/ens-paris-saclay.jpg" alt="ENS Paris-Saclay" height="70">
-  &nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="poster/poster.pdf"><img src="poster/poster.png" width="700"></a>
 </p>
 
+## What we did
 
-<h1 align="center">Denoising Score Matching and Diffusion Models</h1>
+Score-based generative models learn the *score* $\nabla_x \log p(x)$ of a data distribution and generate samples with Langevin dynamics. Denoising score matching (DSM, Vincent 2011) learns this score without knowing $p$, by training a network to denoise corrupted samples. Song & Ermon (2019) train one network over many noise levels and sample with annealed Langevin dynamics.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch">
-</p>
+The papers judge these methods by their samples. We wanted to look at what DSM actually learns, so we ran experiments where the true score is known in closed form (Gaussian mixtures in 2D), then checked one question on small images (8×8 handwritten digits).
 
+## Main observations
 
-## Overview
+1. **On finite data, the exact minimiser of the DSM loss is the score of a Gaussian kernel density estimate.** The noise level $\sigma$ plays the role of a bandwidth, with a bias/variance trade-off, and at small $\sigma$ this minimiser memorises the training points.
+2. **Trained networks do not reach this minimiser.** With $10^4$ points they are 5.7 times more accurate against the true score at the best $\sigma$, which is consistent with their better generalisation.
+3. **Score errors concentrate where data is rare**: about 1 250 times larger in empty regions than in dense ones at $\sigma = 0.05$.
+4. **A perfect score is not enough.** With the exact score and a fixed budget, plain Langevin dynamics gets the mixture weights wrong (about 50/50 whatever the true weights); with 5 or more noise levels the error falls from 0.28 to 0.02.
+5. **One noise-conditional network** is as accurate as 9 networks trained at one noise level each, and gives a near Bayes-optimal denoiser through Tweedie's formula, which is the link with DDPM.
+6. **On digits, the network creates new images while the exact minimiser only copies training images**, yet a classifier-based Fréchet distance prefers the copies: sample-quality metrics need a memorisation check.
 
-This project explores **denoising score matching** as a principled framework for learning the score function of a data distribution, and its connection to **diffusion-based generative models**.
+**Limitations.** Low-dimensional data, MLP networks, 2 seeds for the noise-level sweep, and a classifier-based Fréchet distance instead of FID.
 
-Starting from the foundational work of Vincent (2011) and Song & Ermon (2019), we implement score-based generative models from scratch, study the noise conditioning that makes training tractable, and connect the learned score to the reverse diffusion process that enables high-quality sample generation.
-
----
-
-## Objectives
-
-- Implement denoising score matching (DSM) and understand why it is a consistent estimator of the true score
-- Train a noise-conditioned score network (NCSN) on image data
-- Sample from the learned distribution via Langevin dynamics
-- Connect score matching to the DDPM framework (Ho et al., 2020)
-- Analyze the effect of noise schedules on sample quality
-
----
-
-## Background
-
-Score-based generative models define generation as the problem of estimating $\nabla_x \log p(x)$, the gradient of the log data density. Rather than modeling $p(x)$ directly, we learn a network $s_\theta(x) \approx \nabla_x \log p(x)$ and use it to guide a Markov chain toward high-density regions.
-
-**Denoising score matching** avoids the intractable score of the true data distribution by instead matching the score of a noise-perturbed distribution:
-
-$$\mathcal{J}_{\text{DSM}}(\theta) = \mathbb{E}_{x \sim p_\sigma(\tilde{x}|x) p(x)} \left[ \| s_\theta(\tilde{x}) - \nabla_{\tilde{x}} \log p_\sigma(\tilde{x}|x) \|^2 \right]$$
-
-For Gaussian noise $p_\sigma(\tilde{x}|x) = \mathcal{N}(\tilde{x}; x, \sigma^2 I)$, the optimal score target simplifies to $(\tilde{x} - x)/\sigma^2$, making training fully tractable.
-
----
-
-## Repository Structure
+## Repository
 
 ```
 .
-├── data/               # Dataset loading and preprocessing
-├── models/             # Score network architectures
-├── training/           # Training loop, loss functions
-├── sampling/           # Langevin dynamics sampler
-├── notebooks/          # Experiments and visualizations
-├── configs/            # Hyperparameter configs
-└── README.md
+├── dsm_project.ipynb     # all experiments, with outputs and comments
+├── results/              # cached results, so the notebook re-runs in seconds
+├── poster/
+│   ├── poster.pdf        # A0 poster
+│   ├── poster.png        # preview image
+│   └── source/           # LaTeX source (XeLaTeX), figures and logos
+└── requirements.txt
 ```
 
----
+## Running the notebook
+
+```bash
+pip install -r requirements.txt
+jupyter notebook dsm_project.ipynb
+```
+
+Everything runs on a laptop CPU. With the cached `results/` folder the notebook runs in a few seconds; delete that folder to recompute everything from scratch (about 15 to 20 minutes). Figures are saved to `figures/`.
+
+To rebuild the poster, compile `poster/source/poster.tex` with **XeLaTeX** (on Overleaf: Menu → Compiler → XeLaTeX).
 
 ## References
 
-- Vincent, P. (2011). A Connection Between Score Matching and Denoising Autoencoders. *Neural Computation*.
-- Song, Y., & Ermon, S. (2019). Generative Modeling by Estimating Gradients of the Data Distribution. *NeurIPS 2019*.
-- Ho, J., Jain, A., & Abbeel, P. (2020). Denoising Diffusion Probabilistic Models. *NeurIPS 2020*.
-- Song, Y., et al. (2021). Score-Based Generative Modeling through Stochastic Differential Equations. *ICLR 2021*.
-
----
-
-*MVA Course Project — November–December 2026*
+1. P. Vincent. A connection between score matching and denoising autoencoders. *Neural Computation*, 2011.
+2. Y. Song, S. Ermon. Generative modeling by estimating gradients of the data distribution. *NeurIPS*, 2019.
+3. J. Ho, A. Jain, P. Abbeel. Denoising diffusion probabilistic models. *NeurIPS*, 2020.
+4. Y. Song et al. Score-based generative modeling through stochastic differential equations. *ICLR*, 2021.
+5. B. Efron. Tweedie's formula and selection bias. *JASA*, 2011.
