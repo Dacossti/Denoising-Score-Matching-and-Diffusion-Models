@@ -1,0 +1,208 @@
+% Denoising Score Matching and Diffusion Models -- MVA PGM/DGM project poster, A0 portrait.
+% Layout and colours follow the course's example poster (two columns, section bars, numbered equations).
+% Compile with XeLaTeX (Overleaf: Menu > Compiler > XeLaTeX). Figures in figs/ are made by poster_figs2.py.
+\documentclass{article}
+\usepackage[paperwidth=841mm,paperheight=1189mm,left=26mm,right=26mm,top=146mm,bottom=17mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Libertinus Serif}
+\setsansfont{Libertinus Sans}
+\setmathfont{Libertinus Math}
+\usepackage{graphicx,xcolor,tikz,enumitem,array,booktabs,tcolorbox}\tcbuselibrary{skins}
+\usepackage[document]{ragged2e}
+\setlength{\JustifyingParindent}{0pt}\setlength{\RaggedRightParindent}{0pt}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+
+% ---------- colours (the blues of the figures)
+\definecolor{band}{HTML}{E8F0FA}
+\definecolor{titleblue}{HTML}{0D3570}
+\definecolor{barblue}{HTML}{2A78D6}
+\definecolor{headblue}{HTML}{1F5FAD}
+\definecolor{boxbg}{HTML}{EEF4FC}
+\definecolor{secbar}{HTML}{0D3570}
+\definecolor{ink}{HTML}{1A1A1A}
+\color{ink}
+
+% ---------- sizes
+\newcommand{\bodysize}{\fontsize{26}{32.5}\selectfont}
+\newcommand{\capsize}{\fontsize{21}{26}\selectfont}
+\newlength{\colgap}\setlength{\colgap}{30mm}
+\newlength{\colw}\setlength{\colw}{\dimexpr(\textwidth-\colgap)/2\relax}
+
+% ---------- elements
+\renewcommand{\section}[1]{\par\vspace{0.75em}%
+  \noindent\colorbox{secbar}{\parbox[c][1.5em][c]{\dimexpr\linewidth-2\fboxsep}{%
+  \hspace{0.6em}\fontsize{33}{40}\selectfont\sffamily\bfseries\color{white}#1}}\par\vspace{0.35em}}
+\newtcolorbox{result}{enhanced,colback=boxbg,colframe=boxbg,boxrule=0pt,sharp corners,
+  borderline west={6pt}{0pt}{barblue},left=6mm,right=6mm,top=1.5mm,bottom=1.5mm,before skip=0.3em,after skip=0em,
+  before upper={\justifying\textsf{\bfseries\color{headblue}Result.}\ }}
+\newcounter{figc}\newcounter{tabc}
+\newcommand{\figcap}[1]{\par\vspace{0.15em}{\capsize\stepcounter{figc}%
+  {\sffamily\bfseries\color{headblue}Figure \thefigc:} #1\par}\vspace{0.2em}}
+\newcommand{\tabcap}[1]{\par\vspace{0.2em}{\capsize\stepcounter{tabc}%
+  {\sffamily\bfseries\color{headblue}Table \thetabc:} #1\par}\vspace{0.1em}}
+\newcommand{\fig}[2][\linewidth]{\par\vspace{0.3em}{\centering\includegraphics[width=#1]{figs/#2}\par}}
+\setlist[enumerate]{leftmargin=1.3em,itemsep=0.1em,topsep=0.15em,label={\color{headblue}\sffamily\bfseries\arabic*.}}
+\setlist[itemize]{leftmargin=1.2em,itemsep=0.1em,topsep=0.15em,label={\color{headblue}$\blacktriangleright$}}
+\setlength{\abovedisplayskip}{0.4em}\setlength{\belowdisplayskip}{0.4em}
+\setlength{\abovedisplayshortskip}{0.3em}\setlength{\belowdisplayshortskip}{0.4em}
+\newcommand{\eps}{\varepsilon}
+\renewcommand{\arraystretch}{1.18}
+
+% \logo[max width]{name}{anchor}{position}: draws logos/name.(pdf|png|jpg) if it exists (default max width 110 mm, max height 75 mm)
+\newcommand{\logofile}{}
+\newcommand{\logo}[4][110mm]{%
+  \renewcommand{\logofile}{}%
+  \IfFileExists{logos/#2.jpg}{\renewcommand{\logofile}{logos/#2.jpg}}{}%
+  \IfFileExists{logos/#2.png}{\renewcommand{\logofile}{logos/#2.png}}{}%
+  \IfFileExists{logos/#2.pdf}{\renewcommand{\logofile}{logos/#2.pdf}}{}%
+  \ifx\logofile\empty\else
+    \node[#3] at (#4) {\includegraphics[width=#1,height=75mm,keepaspectratio]{\logofile}};%
+  \fi}
+\begin{document}
+% =================================================================== HEADER (drawn on the page background)
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[band] (current page.north west) rectangle ([yshift=-127mm]current page.north east);
+  \fill[secbar] ([yshift=-127mm]current page.north west) rectangle ([yshift=-135mm]current page.north east);
+  \node[anchor=north,align=center,text width=790mm] at ([yshift=-10mm]current page.north) {%
+    {\fontsize{76}{88}\selectfont\bfseries\color{titleblue}Denoising Score Matching and Diffusion Models\\[0.05em]
+     \fontsize{52}{62}\selectfont What is learned from finite data, and where it fails\par}%
+    \vspace{0.4em}%
+    {\fontsize{38}{46}\selectfont\color{ink}Stave Icnel Dany Osias\quad\textperiodcentered\quad Yaroslav Kudrevych\quad\textperiodcentered\quad Ayoub Elmoussaoui\par}%
+    \vspace{0.2em}%
+    {\fontsize{28}{35}\selectfont\color{titleblue}Master MVA, ENS Paris-Saclay\quad\textperiodcentered\quad Probabilistic Graphical Models and Deep Generative Models, 2026\par}};
+  % Logos (files in logos/, png with transparent background): MVA top left, ENS Paris-Saclay top right,
+  % aligned with the centre of the title block.
+  \logo{mva}{anchor=west}{[xshift=30mm,yshift=-50mm]current page.north west}
+  \logo[92mm]{ens}{anchor=east}{[xshift=-30mm,yshift=-50mm]current page.north east}
+\end{tikzpicture}%
+\bodysize\justifying
+
+% =================================================================== LEFT COLUMN
+\begin{minipage}[t]{\colw}\justifying
+\section{Context}
+Given samples $x_1,\dots,x_n$ of an unknown density $p$, score-based models learn the \emph{score} $\nabla_x\log p(x)$, which does not involve the normalising constant of $p$, and generate with Langevin dynamics:
+\begin{equation}
+x_{t+1}=x_t+\tfrac{\alpha}{2}\,s(x_t)+\sqrt{\alpha}\,z_t,\qquad z_t\sim\mathcal N(0,I).
+\end{equation}
+\emph{Denoising score matching} (DSM) [1] learns it without knowing it: corrupt $\tilde x=x+\sigma\eps$, $\eps\sim\mathcal N(0,I)$, and minimise
+\begin{equation}
+J_\sigma(\theta)=\mathbb E_{x,\eps}\,\big\|\,s_\theta(x+\sigma\eps)+\eps/\sigma\,\big\|^2 ,
+\end{equation}
+whose minimiser is the score of the noised density $q_\sigma=q*\mathcal N(0,\sigma^2I)$, with $q$ the training distribution. Song \& Ermon [2] train one network $s_\theta(x,\sigma)$ over many noise levels and sample with \emph{annealed} Langevin dynamics; DDPM [3] uses the same loss in noise-prediction form.
+
+\section{Problem}
+The papers judge DSM by its samples. We ask \textbf{what DSM actually learns from finite data, and where it fails}, and answer with measurements, on data whose true score is known in closed form. We
+\begin{enumerate}
+\item characterise the minimiser of (2) on finite data, and compare trained networks with it;
+\item map where the learned score is wrong, and separate sampler error from score error;
+\item test memorisation on images.
+\end{enumerate}
+
+\section{Testbed: a mixture with exact scores}
+We take $p=\sum_k\pi_k\,\mathcal N(\mu_k,\Sigma_k)$, three anisotropic Gaussians in 2D. Gaussians are closed under convolution, so for every $\sigma$
+\begin{equation}
+p_\sigma=\sum_k\pi_k\,\mathcal N(\mu_k,\Sigma_k+\sigma^2I),\quad
+\nabla\log p_\sigma(x)=-\sum_k r_k(x)\,(\Sigma_k+\sigma^2I)^{-1}(x-\mu_k),
+\end{equation}
+with $r_k(x)$ the posterior component probabilities. Errors are $\mathbb E\|s-\nabla\log p\|^2/\mathbb E\|\nabla\log p\|^2$ on held-out points.
+
+\section{On finite data, DSM is a kernel density estimate}
+With $n$ samples, $q=\frac1n\sum_i\delta_{x_i}$, so $q_\sigma$ is the Gaussian \textbf{kernel density estimate} (KDE) with bandwidth $\sigma$, and the exact minimiser of (2) is
+\begin{equation}
+s^\star_{\sigma,n}(x)=\frac{1}{\sigma^2}\Big(\sum_{i=1}^n w_i(x)\,x_i-x\Big),\qquad w_i(x)\propto e^{-\|x-x_i\|^2/2\sigma^2}.
+\end{equation}
+As $\sigma\to0$, $s^\star$ points to the nearest training sample: \textbf{the loss rewards memorisation}. As $\sigma$ grows, it is the score of an over-smoothed density (bias). We train an MLP ($3\times128$, Adam) on the same loss and data, and compare both with the true score.
+\fig[0.85\linewidth]{fig_sigma_tradeoff}
+\figcap{Error against the true score as a function of the training noise level. Solid: trained network (mean $\pm$ 1 sd over 2 seeds); dashed: exact minimiser (4); stars: best $\sigma$.}
+\tabcap{Best noise level and error for each sample size; last column: error of the exact minimiser divided by that of the network.}
+{\centering\setlength{\tabcolsep}{0.75em}\begin{tabular}{rccccc}
+\toprule
+& \multicolumn{2}{c}{network} & \multicolumn{2}{c}{exact minimiser} & error ratio \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$n$ & best $\sigma$ & error & best $\sigma$ & error & at $\sigma=0.03$ \\
+\midrule
+100 & 0.41 & 25.4\% & 0.41 & 27.4\% & 30\,000$\times$ \\
+1\,000 & 0.14 & 6.6\% & 0.24 & 14.4\% & 13\,000$\times$ \\
+10\,000 & 0.09 & 1.3\% & 0.24 & 7.4\% & 2\,500$\times$ \\
+\bottomrule
+\end{tabular}\par}
+\vspace{0.3em}
+\begin{result}The network never reaches the minimiser of its own loss, \textbf{consistent with how it generalises}: with $10^4$ points it is 5.7 times more accurate at the best $\sigma$. As for a KDE bandwidth, the best $\sigma$ decreases as $n$ grows.\end{result}
+
+\section{Where is the learned score wrong?}
+\fig{fig_error_maps}
+\figcap{Pointwise squared error of networks trained at three noise levels ($n=10^4$). White: density contours $10^{-3},10^{-2},10^{-1}$.}
+\begin{result}The error is 1\,250 times larger in empty regions than in dense ones ($\sigma=0.05$), as Song \& Ermon argue [2]. A larger $\sigma$ evens it out at the price of bias (Figure 1): hence many noise levels.\end{result}
+\end{minipage}\hfill
+% =================================================================== RIGHT COLUMN
+\begin{minipage}[t]{\colw}\justifying
+\section{A perfect score is not enough}
+We sample $p=\pi\,\mathcal N((-5,-5),I)+(1-\pi)\,\mathcal N((5,5),I)$ with the \textbf{exact} score of $p_\sigma$, so any error comes from the sampler: 1\,000 score evaluations split into $L$ noise levels $\times$ $T$ steps, best step size of a grid for each setting.
+\fig[0.78\linewidth]{fig_langevin_samples}
+\figcap{Samples for $\pi=0.8$; $\hat\pi$ is the fraction in the lower-left mode.}
+\fig[0.7\linewidth]{fig_weight_error}
+\figcap{Weight error as a function of the number of noise levels, at fixed budget.}
+\begin{result}Plain Langevin ($L=1$) mixes inside each mode (distance to the mode 1.26, exact samples 1.24), but chains do not cross between modes, and within a mode the score ignores $\pi$: it returns about 50/50 whatever the true weight. With $L\ge5$ levels the error falls from 0.28 to 0.02 ($\pi=0.8$).\end{result}
+
+\section{From DSM to DDPM}
+One network for all noise levels, $s_\theta(x,\sigma)=f_\theta(x,\log\sigma)/\sigma$ [2], is trained on
+\begin{equation}
+\mathcal L(\theta)=\mathbb E_{\sigma,x,\eps}\big\|\,\sigma\,s_\theta(x+\sigma\eps,\sigma)+\eps\,\big\|^2,\qquad \log\sigma\sim\mathcal U[\log 0.01,\log 20].
+\end{equation}
+Writing $\eps_\theta=-\sigma s_\theta$ turns (5) into $\mathbb E\|\eps-\eps_\theta(x+\sigma\eps,\sigma)\|^2$, the DDPM loss [3]. Tweedie's formula [5] shows that the score is the optimal denoiser:
+\begin{equation}
+\mathbb E[x\mid\tilde x]=\tilde x+\sigma^2\,\nabla\log p_\sigma(\tilde x).
+\end{equation}
+A single shared network is as accurate as 9 networks trained at one $\sigma$ each, and better at small $\sigma$ (3.3\% vs 6.6\% error at $\sigma=0.03$). Used in (6), the learned score is within 0.6\% of the Bayes-optimal denoising error at every $\sigma$.
+
+\textbf{Sampling.} Reverse diffusion [4] (DDPM-style, one step per noise level, no step size) beats annealed Langevin with its best step size at every budget up to 500 score evaluations (sliced Wasserstein distance 0.22 vs 0.31 at 100).
+
+\section{Images: new digits or copies?}
+Same model on 1\,500 handwritten $8\times8$ digits (MLP $4\times512$, 500 reverse-diffusion steps); the exact minimiser (4) is now the KDE score of these images.
+\fig[0.9\linewidth]{fig_digits}
+\figcap{Samples of the network and of the exact minimiser, and the closest training image to five network samples.}
+\tabcap{Evaluation with a classifier trained on real digits (98\% accuracy).}
+{\centering\setlength{\tabcolsep}{0.75em}\begin{tabular}{lccc}
+\toprule
+ & copies of training & distance to & Fréchet \\
+ & images & nearest training & distance \\
+\midrule
+network & 0\% & 2.62 & 3.46 \\
+exact minimiser & 100\% & 0.00 & \textbf{1.19} \\
+held-out real digits & 0\% & 2.05 & 1.37 \\
+\bottomrule
+\end{tabular}\par}
+\vspace{0.3em}
+\begin{result}The network creates new digits; the exact minimiser only copies, yet the Fréchet distance \textbf{prefers the copies}: quality metrics need a memorisation check. The weight problem of Figure 4 reappears: 8s make up 18\% of the samples and 1s only 6\%.\end{result}
+
+\section{Conclusion}
+\begin{enumerate}
+\item On finite data, DSM is kernel density estimation of the score. Its loss rewards memorisation; \textbf{generalisation comes from the network and its training}, not from the objective.
+\item \textbf{Learning the score and sampling from it are separate problems}: errors concentrate where data is rare, and even an exact score gives wrong mixture weights under plain Langevin.
+\item Score, optimal denoiser and DDPM noise prediction are one object.
+\end{enumerate}
+{\capsize\textit{Limitations:} low-dimensional data, MLPs, 2 seeds for Table 1, classifier-based Fréchet distance instead of FID.\par}
+\end{minipage}
+
+% =================================================================== REFERENCES
+\par\vspace{0.35em}
+\noindent\colorbox{secbar}{\parbox[c][1.5em][c]{\dimexpr\textwidth-2\fboxsep}{%
+  \hspace{0.6em}\fontsize{33}{40}\selectfont\sffamily\bfseries\color{white}References}}\par\vspace{0.3em}
+{\fontsize{20}{25}\selectfont
+\begin{minipage}[t]{0.32\textwidth}\RaggedRight
+[1] P. Vincent. A connection between score matching and denoising autoencoders. \emph{Neural Computation}, 2011.\par
+[2] Y. Song, S. Ermon. Generative modeling by estimating gradients of the data distribution. \emph{NeurIPS}, 2019.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}\RaggedRight
+[3] J. Ho, A. Jain, P. Abbeel. Denoising diffusion probabilistic models. \emph{NeurIPS}, 2020.\par
+[4] Y. Song et al. Score-based generative modeling through stochastic differential equations. \emph{ICLR}, 2021.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}\RaggedRight
+[5] B. Efron. Tweedie's formula and selection bias. \emph{JASA}, 2011.
+\end{minipage}\par}
+\end{document}
