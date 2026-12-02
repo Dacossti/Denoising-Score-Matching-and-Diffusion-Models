@@ -62,7 +62,6 @@ jupyter notebook dsm_project.ipynb
 
 Everything runs on a laptop CPU. With the cached `results/` folder the notebook runs in a few seconds; delete that folder to recompute everything from scratch (about 15 to 20 minutes). Figures are saved to `figures/`.
 
-To rebuild the poster, compile `poster/source/poster.tex` with **XeLaTeX** (on Overleaf: Menu → Compiler → XeLaTeX).
 
 ## References
 
