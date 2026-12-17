@@ -27,7 +27,7 @@ Course project for *Introduction to Probabilistic Graphical Models and Deep Gene
 
 Score-based generative models learn the *score* $\nabla_x \log p(x)$ of a data distribution and generate samples with Langevin dynamics. Denoising score matching (DSM, Vincent 2011) learns this score without knowing $p$, by training a network to denoise corrupted samples. Song & Ermon (2019) train one network over many noise levels and sample with annealed Langevin dynamics.
 
-The papers judge these methods by their samples. We wanted to look at what DSM actually learns, so we ran experiments where the true score is known in closed form (Gaussian mixtures in 2D), then checked one question on small images (8×8 handwritten digits).
+The papers judge these methods by their samples. We wanted to look at what DSM actually learns, so we ran experiments where the true score is known in closed form (Gaussian mixtures in 2D), then checked one question on small images (8×8 handwritten digits). We then took the DDPM model of Ho et al. (2020) as it is and tested three of its claims on the same data.
 
 ## Main observations
 
@@ -37,6 +37,8 @@ The papers judge these methods by their samples. We wanted to look at what DSM a
 4. **A perfect score is not enough.** With the exact score and a fixed budget, plain Langevin dynamics gets the mixture weights wrong (about 50/50 whatever the true weights); with 5 or more noise levels the error falls from 0.28 to 0.02.
 5. **One noise-conditional network** is as accurate as 9 networks trained at one noise level each, and gives a near Bayes-optimal denoiser through Tweedie's formula, which is the link with DDPM.
 6. **On digits, the network creates new images while the exact minimiser only copies training images**, yet a classifier-based Fréchet distance prefers the copies: sample-quality metrics need a memorisation check.
+7. **DDPM's simplified loss is a reweighted variational bound.** It moves weight from fine details (9% instead of 41% on $\sigma < 0.3$) to the noise levels where a digit's class is decided. Trained as in Ho et al., the bound wins on neither likelihood nor samples, because of gradient noise; drawing $t$ in proportion to its weights fixes this.
+8. **The held-out bound detects the memorisation that the Fréchet distance misses**: it rejects the KDE's copies by a factor of about 45.
 
 **Limitations.** Low-dimensional data, MLP networks, 2 seeds for the noise-level sweep, and a classifier-based Fréchet distance instead of FID.
 
